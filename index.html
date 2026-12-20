@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Godfather Predictor</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#07111f;color:white;font-family:Arial,sans-serif}
+header{background:#0d1b2c;padding:20px;border-bottom:2px solid #20d879}
+.logo{font-size:25px;font-weight:bold;color:#20d879}
+.tagline,.small{color:#aab8c8;font-size:13px;line-height:1.5;margin-top:5px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:#102238;position:sticky;top:0;z-index:10}
+button{font-size:14px;cursor:pointer}
+nav button,.secondary{background:#1b3048;color:white;border:0;padding:12px 15px;border-radius:8px;white-space:nowrap}
+nav button:hover{background:#20d879;color:#07111f}
+.hero{padding:28px 18px;background:linear-gradient(120deg,#102b40,#07111f)}
+.hero h1{font-size:27px;margin-bottom:10px}
+.hero p{color:#bdc9d6;line-height:1.5}
+.container{padding:18px}
+.section{display:none}
+.section.active{display:block}
+h2{color:#20d879;margin-bottom:15px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}
+.action{background:#20d879;color:#07111f;border:0;padding:11px 14px;border-radius:7px;font-weight:bold}
+input,select{background:#102238;color:white;border:1px solid #34506c;padding:12px;border-radius:7px;width:100%;margin-bottom:12px}
+.card{background:#102238;border:1px solid #263f58;border-radius:10px;padding:15px;margin-bottom:12px}
+.match-teams{font-size:17px;font-weight:bold;margin:10px 0}
+.score{font-size:25px;font-weight:bold;color:#20d879;margin:12px 0}
+.live-label{color:#ff6464;font-weight:bold}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px;background:#102238}
+th,td{padding:11px 8px;border-bottom:1px solid #263f58;text-align:center;font-size:13px}
+th{color:#20d879;background:#162c43}
+td:nth-child(2){text-align:left;font-weight:bold}
+.news-title{font-size:16px;margin-bottom:8px}
+a{color:#20d879;text-decoration:none;font-weight:bold}
+footer{text-align:center;padding:25px;color:#8fa2b6;font-size:12px;margin-top:25px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚽ GODFATHER PREDICTOR</div>
+  <div class="tagline">Your football information centre</div>
+</header>
+
+<nav>
+  <button onclick="showPage('home')">HOME</button>
+  <button onclick="showPage('live')">🔴 LIVE</button>
+  <button onclick="showPage('fixtures')">FIXTURES</button>
+  <button onclick="showPage('tables')">TABLES</button>
+  <button onclick="showPage('news')">NEWS</button>
+</nav>
+
+<div class="hero">
+  <h1>WELCOME TO GODFATHER</h1>
+  <p>Follow live scores, football fixtures, league standings and football news.</p>
+</div>
+
+<div class="container">
+
+<section id="home" class="section active">
+  <h2>Football Centre</h2>
+  <div class="card">
+    <h3>🔴 Live Scores</h3>
+    <p class="small">Follow matches happening now.</p><br>
+    <button class="action" onclick="showPage('live')">VIEW LIVE SCORES</button>
+  </div>
+  <div class="card">
+    <h3>⚽ Upcoming Fixtures</h3>
+    <p class="small">Check upcoming matches.</p><br>
+    <button class="action" onclick="showPage('fixtures')">VIEW FIXTURES</button>
+  </div>
+  <div class="card">
+    <h3>🏆 League Tables</h3>
+    <p class="small">Check league standings.</p><br>
+    <button class="action" onclick="showPage('tables')">OPEN TABLES</button>
+  </div>
+  <div class="card">
+    <h3>📰 Football News</h3>
+    <p class="small">Read football headlines.</p><br>
+    <button class="action" onclick="showPage('news')">READ NEWS</button>
+  </div>
+</section>
+
+<section id="live" class="section">
+  <h2>🔴 LIVE MATCH CENTRE</h2>
+  <p id="liveStatus" class="small">Loading live matches...</p><br>
+  <button class="action" onclick="loadLiveMatches()">REFRESH SCORES</button>
+  <div id="liveMatches" style="margin-top:15px"></div>
+</section>
+
+<section id="fixtures" class="section">
+  <h2>Upcoming Fixtures</h2>
+  <div class="controls">
+    <button class="action" onclick="loadFixtures('all')">ALL</button>
+    <button class="secondary" onclick="loadFixtures('premier')">PREMIER LEAGUE</button>
+    <button class="secondary" onclick="loadFixtures('laliga')">LA LIGA</button>
+    <button class="secondary" onclick="loadFixtures('champions')">CHAMPIONS LEAGUE</button>
+  </div>
+  <input id="teamSearch" placeholder="Search for a team..." oninput="searchTeams()">
+  <p id="status" class="small">Loading fixtures...</p>
+  <div id="matchDetails"></div>
+  <div id="fixturesOutput"></div>
+</section>
+
+<section id="tables" class="section">
+  <h2>🏆 League Tables</h2>
+  <p class="small">Choose a competition.</p><br>
+  <div class="card">
+    <h3>🇬🇧 Premier League</h3><br>
+    <button class="action" onclick="showStandings('premier')">OPEN TABLE</button>
+  </div>
+  <div class="card">
+    <h3>🇪🇸 La Liga</h3><br>
+    <button class="action" onclick="showStandings('laliga')">OPEN TABLE</button>
+  </div>
+  <div class="card">
+    <h3>🏆 Champions League</h3><br>
+    <button class="action" onclick="showStandings('champions')">OPEN TABLE</button>
+  </div>
+  <div id="standingsSection" style="display:none">
+    <h2 id="tableTitle">League Standings</h2>
+    <p id="tableStatus" class="small"></p>
+    <div class="table-wrap"><div id="standingsOutput"></div></div>
+  </div>
+</section>
+
+<section id="news" class="section">
+  <h2>📰 Football News Centre</h2>
+  <p id="newsStatus" class="small">Loading latest news...</p><br>
+  <button class="action" onclick="loadFootballNews()">REFRESH NEWS</button>
+  <br><br>
+  <div id="newsContainer"></div>
+</section>
+
+</div>
+
+<footer>
+  GODFATHER PREDICTOR<br>
+  Live scores • Fixtures • Tables • News
+</footer>
+
+<script src="fixtures.js"></script>
+</body>
+</html>
